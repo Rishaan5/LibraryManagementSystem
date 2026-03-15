@@ -43,24 +43,49 @@ public class UITheme {
 
     // ── Global Look-and-Feel setup ───────────────────────────────────
     public static void applyGlobalTheme() {
-        try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); }
+        // Use cross-platform L&F so our custom colours are never overridden
+        try { UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName()); }
         catch (Exception ignored) {}
 
-        UIManager.put("Panel.background",          BG);
-        UIManager.put("Table.font",                FONT_TABLE);
-        UIManager.put("TableHeader.font",          new Font("Segoe UI", Font.BOLD, 12));
-        UIManager.put("TableHeader.background",    TABLE_HEADER);
-        UIManager.put("TableHeader.foreground",    Color.WHITE);
-        UIManager.put("TextField.font",            FONT_BODY);
-        UIManager.put("ComboBox.font",             FONT_BODY);
-        UIManager.put("Label.font",                FONT_BODY);
-        UIManager.put("Button.font",               FONT_BODY);
-        UIManager.put("TabbedPane.font",           FONT_SUB);
-        UIManager.put("OptionPane.messageFont",    FONT_BODY);
-        UIManager.put("OptionPane.buttonFont",     FONT_BODY);
-        UIManager.put("ToolTip.font",              FONT_SMALL);
-        UIManager.put("ToolTip.background",        new Color(0x1A237E));
-        UIManager.put("ToolTip.foreground",        Color.WHITE);
+        UIManager.put("Panel.background",           BG);
+        UIManager.put("Table.font",                 FONT_TABLE);
+        UIManager.put("Table.background",           Color.WHITE);
+        UIManager.put("Table.foreground",           TEXT_PRIMARY);
+        UIManager.put("Table.selectionBackground",  TABLE_SELECTED);
+        UIManager.put("Table.selectionForeground",  TEXT_PRIMARY);
+        UIManager.put("Table.gridColor",            DIVIDER);
+        UIManager.put("TableHeader.font",           new Font("Segoe UI", Font.BOLD, 12));
+        UIManager.put("TableHeader.background",     TABLE_HEADER);
+        UIManager.put("TableHeader.foreground",     Color.WHITE);
+        UIManager.put("TableHeader.cellBorder",     BorderFactory.createEmptyBorder(0, 12, 0, 12));
+        UIManager.put("TextField.font",             FONT_BODY);
+        UIManager.put("TextField.background",       Color.WHITE);
+        UIManager.put("TextField.foreground",       TEXT_PRIMARY);
+        UIManager.put("TextField.caretForeground",  PRIMARY);
+        UIManager.put("ComboBox.font",              FONT_BODY);
+        UIManager.put("ComboBox.background",        Color.WHITE);
+        UIManager.put("ComboBox.foreground",        TEXT_PRIMARY);
+        UIManager.put("Label.font",                 FONT_BODY);
+        UIManager.put("Label.foreground",           TEXT_PRIMARY);
+        UIManager.put("Button.font",                FONT_BODY);
+        UIManager.put("TabbedPane.font",            FONT_SUB);
+        UIManager.put("TabbedPane.background",      BG);
+        UIManager.put("TabbedPane.foreground",      TEXT_PRIMARY);
+        UIManager.put("TabbedPane.selected",        Color.WHITE);
+        UIManager.put("TabbedPane.selectedForeground", PRIMARY);
+        UIManager.put("ScrollPane.background",      BG);
+        UIManager.put("Viewport.background",        Color.WHITE);
+        UIManager.put("OptionPane.background",      Color.WHITE);
+        UIManager.put("OptionPane.messageForeground", TEXT_PRIMARY);
+        UIManager.put("OptionPane.messageFont",     FONT_BODY);
+        UIManager.put("OptionPane.buttonFont",      FONT_BODY);
+        UIManager.put("ToolTip.font",               FONT_SMALL);
+        UIManager.put("ToolTip.background",         new Color(0x1A237E));
+        UIManager.put("ToolTip.foreground",         Color.WHITE);
+        UIManager.put("Spinner.background",         Color.WHITE);
+        UIManager.put("Spinner.foreground",         TEXT_PRIMARY);
+        UIManager.put("CheckBox.foreground",        TEXT_PRIMARY);
+        UIManager.put("CheckBox.background",        Color.WHITE);
     }
 
     // ── Gradient Header Panel ─────────────────────────────────────────
@@ -242,25 +267,57 @@ public class UITheme {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
         table.setFont(FONT_TABLE);
-        table.setRowHeight(32);
+        table.setRowHeight(34);
         table.setShowGrid(false);
-        table.setIntercellSpacing(new Dimension(0, 0));
+        table.setIntercellSpacing(new Dimension(0, 1));
         table.setSelectionBackground(TABLE_SELECTED);
         table.setSelectionForeground(TEXT_PRIMARY);
         table.setFillsViewportHeight(true);
-        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        table.setBackground(Color.WHITE);
+        table.setForeground(TEXT_PRIMARY);
+
+        // Force header colours (overrides system L&F)
+        table.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override public Component getTableCellRendererComponent(
+                    JTable t, Object v, boolean sel, boolean foc, int row, int col) {
+                JLabel lbl = new JLabel(v == null ? "" : v.toString()) {
+                    @Override protected void paintComponent(Graphics g) {
+                        Graphics2D g2 = (Graphics2D) g.create();
+                        g2.setColor(TABLE_HEADER);
+                        g2.fillRect(0, 0, getWidth(), getHeight());
+                        g2.setColor(new Color(0x5C6BC0));
+                        g2.drawLine(getWidth()-1, 4, getWidth()-1, getHeight()-4);
+                        g2.dispose();
+                        super.paintComponent(g);
+                    }
+                };
+                lbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                lbl.setForeground(Color.WHITE);
+                lbl.setOpaque(false);
+                lbl.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+                lbl.setHorizontalAlignment(SwingConstants.LEFT);
+                return lbl;
+            }
+        });
+        table.getTableHeader().setPreferredSize(new Dimension(0, 38));
         table.getTableHeader().setBackground(TABLE_HEADER);
         table.getTableHeader().setForeground(Color.WHITE);
-        table.getTableHeader().setPreferredSize(new Dimension(0, 36));
-        table.getTableHeader().setBorder(BorderFactory.createEmptyBorder());
+        table.getTableHeader().setReorderingAllowed(false);
+
+        // Cell renderer
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override public Component getTableCellRendererComponent(
                     JTable t, Object v, boolean sel, boolean foc, int row, int col) {
                 super.getTableCellRendererComponent(t, v, sel, foc, row, col);
                 setFont(FONT_TABLE);
-                setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
-                if (!sel) setBackground(row % 2 == 0 ? Color.WHITE : TABLE_ALT_ROW);
+                setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
                 setForeground(TEXT_PRIMARY);
+                if (sel) {
+                    setBackground(TABLE_SELECTED);
+                    setForeground(TEXT_PRIMARY);
+                } else {
+                    setBackground(row % 2 == 0 ? Color.WHITE : TABLE_ALT_ROW);
+                }
                 return this;
             }
         });
@@ -329,23 +386,26 @@ public class UITheme {
 
     // ── Status Badge ─────────────────────────────────────────────────
     public static JLabel statusBadge(String status) {
-        JLabel badge = new JLabel(status, SwingConstants.CENTER) {
-            @Override protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getBackground()); g2.fill(new RoundRectangle2D.Float(0,0,getWidth(),getHeight(),12,12));
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        badge.setFont(new Font("Segoe UI", Font.BOLD, 10));
-        badge.setOpaque(false);
-        badge.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        JLabel badge = new JLabel(status, SwingConstants.CENTER);
+        badge.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        badge.setOpaque(true);
+        badge.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
         switch (status.toUpperCase()) {
-            case "ISSUED":   badge.setBackground(new Color(0xE3F2FD)); badge.setForeground(INFO); break;
-            case "RETURNED": badge.setBackground(SUCCESS_BG); badge.setForeground(SUCCESS); break;
-            case "OVERDUE":  badge.setBackground(ERROR_BG);   badge.setForeground(ERROR); break;
-            default: badge.setBackground(new Color(0xEEEEEE)); badge.setForeground(TEXT_MUTED);
+            case "ISSUED":
+                badge.setBackground(new Color(0xBBDEFB));
+                badge.setForeground(new Color(0x0D47A1));
+                break;
+            case "RETURNED":
+                badge.setBackground(new Color(0xC8E6C9));
+                badge.setForeground(new Color(0x1B5E20));
+                break;
+            case "OVERDUE":
+                badge.setBackground(new Color(0xFFCDD2));
+                badge.setForeground(new Color(0xB71C1C));
+                break;
+            default:
+                badge.setBackground(new Color(0xEEEEEE));
+                badge.setForeground(new Color(0x616161));
         }
         return badge;
     }

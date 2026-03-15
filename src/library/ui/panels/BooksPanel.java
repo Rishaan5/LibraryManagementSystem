@@ -180,6 +180,7 @@ public class BooksPanel extends JPanel {
 
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(Color.WHITE);
+        content.setOpaque(true);
 
         JPanel header = UITheme.createGradientHeader(
             isEdit ? "✏️  Edit Book" : "➕  Add New Book",
@@ -188,6 +189,7 @@ public class BooksPanel extends JPanel {
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setBackground(Color.WHITE);
+        form.setOpaque(true);
         form.setBorder(BorderFactory.createEmptyBorder(20, 24, 10, 24));
 
         GridBagConstraints gbc = new GridBagConstraints();

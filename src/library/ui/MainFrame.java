@@ -207,33 +207,46 @@ public class MainFrame extends JFrame {
 
     private JButton createNavButton(String icon, String label) {
         JButton btn = new JButton() {
-            private boolean active = false;
-            public void setActive(boolean a) { active = a; repaint(); }
             @Override protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                if (active) {
-                    g2.setColor(new Color(255, 255, 255, 30));
-                    g2.fill(new RoundRectangle2D.Float(8, 2, getWidth()-16, getHeight()-4, 8, 8));
+                boolean isActive = Boolean.TRUE.equals(getClientProperty("active"));
+                // Active background highlight
+                if (isActive) {
+                    g2.setColor(new Color(255, 255, 255, 35));
+                    g2.fillRoundRect(6, 2, getWidth()-12, getHeight()-4, 8, 8);
+                    // Accent left bar
                     g2.setColor(UITheme.ACCENT);
-                    g2.fillRect(0, 0, 4, getHeight());
+                    g2.fillRoundRect(0, 0, 4, getHeight(), 2, 2);
                 }
-                g2.setColor(active ? Color.WHITE : new Color(0xB0BEC5));
-                g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 16));
-                g2.drawString(icon, 20, getHeight()/2 + 6);
-                g2.setFont(new Font("Segoe UI", active ? Font.BOLD : Font.PLAIN, 12));
-                g2.setColor(active ? Color.WHITE : new Color(0xB0BEC5));
-                g2.drawString(label, 46, getHeight()/2 + 5);
+                // Hover highlight
+                else if (getModel().isRollover()) {
+                    g2.setColor(new Color(255, 255, 255, 18));
+                    g2.fillRoundRect(6, 2, getWidth()-12, getHeight()-4, 8, 8);
+                }
+                // Icon
+                Color textColor = isActive ? Color.WHITE : new Color(0xB0BEC5);
+                g2.setColor(textColor);
+                g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 15));
+                FontMetrics fmI = g2.getFontMetrics();
+                g2.drawString(icon, 18, (getHeight() + fmI.getAscent() - fmI.getDescent()) / 2);
+                // Label
+                g2.setFont(new Font("Segoe UI", isActive ? Font.BOLD : Font.PLAIN, 13));
+                g2.setColor(textColor);
+                FontMetrics fmL = g2.getFontMetrics();
+                g2.drawString(label, 44, (getHeight() + fmL.getAscent() - fmL.getDescent()) / 2);
                 g2.dispose();
             }
             @Override protected void paintBorder(Graphics g) {}
         };
-        btn.setMaximumSize(new Dimension(210, 42));
-        btn.setPreferredSize(new Dimension(210, 42));
+        btn.setMaximumSize(new Dimension(210, 44));
+        btn.setPreferredSize(new Dimension(210, 44));
         btn.setContentAreaFilled(false);
         btn.setFocusPainted(false);
+        btn.setRolloverEnabled(true);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.putClientProperty("id", label);
+        btn.putClientProperty("active", false);
         return btn;
     }
 

@@ -215,6 +215,7 @@ public class MembersPanel extends JPanel {
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setBackground(Color.WHITE);
+        form.setOpaque(true);
         form.setBorder(BorderFactory.createEmptyBorder(20, 24, 10, 24));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL; gbc.insets = new Insets(7, 0, 7, 12);
